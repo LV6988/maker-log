@@ -49,15 +49,16 @@
       ]
     },
     {
-      "id": "s1",
-      "title": "Mini Eiffel Tower",
-      "caption": "First big print on my Bambu Lab. Took 11 hours but came out crisp!",
+      "id": "s3",
+      "title": "Wall Shelf Bracket",
+      "caption": "Oak shelf brackets I cut and finished myself. Clean grain.",
       "tags": [
-        "3d print"
+        "wood",
+        "design"
       ],
       "type": "image",
-      "url": "https://images.unsplash.com/photo-1565358950625-3173f04ded08?w=600&q=80",
-      "date": "2026-04-10"
+      "url": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80",
+      "date": "2026-04-22"
     },
     {
       "id": "s2",
@@ -72,16 +73,15 @@
       "date": "2026-04-18"
     },
     {
-      "id": "s3",
-      "title": "Wall Shelf Bracket",
-      "caption": "Oak shelf brackets I cut and finished myself. Clean grain.",
+      "id": "s1",
+      "title": "Mini Eiffel Tower",
+      "caption": "First big print on my Bambu Lab. Took 11 hours but came out crisp!",
       "tags": [
-        "wood",
-        "design"
+        "3d print"
       ],
       "type": "image",
-      "url": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80",
-      "date": "2026-04-22"
+      "url": "https://images.unsplash.com/photo-1565358950625-3173f04ded08?w=600&q=80",
+      "date": "2026-04-10"
     }
   ]
 }
