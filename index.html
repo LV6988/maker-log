@@ -725,7 +725,7 @@
         }
       }
 
-      async function publishToGitHub() {
+     async function publishToGitHub() {
         if (!getToken()) {
           openTokenModal(false);
           return;
@@ -739,9 +739,9 @@
             const repoPath = entries[i][0];
             const base64Content = entries[i][1];
             showToast("Uploading " + (i + 1) + "/" + entries.length + "...", 8000);
-            const sha = await getFileSha(repoPath);
+            const existing = await githubRequest(repoPath + "?ref=" + BRANCH, { method: "GET" }).catch(function () { return null; });
             const body = { message: "Add " + repoPath, content: base64Content, branch: BRANCH };
-            if (sha) body.sha = sha;
+            if (existing && existing.sha) body.sha = existing.sha;
             await githubRequest(repoPath, { method: "PUT", body: JSON.stringify(body) });
           }
 
@@ -753,9 +753,10 @@
           });
           const jsonString = JSON.stringify({ config: siteConfig, posts: cleanPosts }, null, 2);
           const jsonBase64 = btoa(unescape(encodeURIComponent(jsonString)));
-          const jsonSha = await getFileSha("projects.json");
+          const currentJson = await githubRequest("projects.json?ref=" + BRANCH, { method: "GET" }).catch(function () { return null; });
           const jsonBody = { message: "Update maker.log", content: jsonBase64, branch: BRANCH };
-          if (jsonSha) jsonBody.sha = jsonSha;
+          if (currentJson && currentJson.sha) jsonBody.sha = currentJson.sha;
+
           await githubRequest("projects.json", { method: "PUT", body: JSON.stringify(jsonBody) });
 
           stagedFiles.clear();
