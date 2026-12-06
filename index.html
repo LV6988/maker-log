@@ -7,13 +7,11 @@
   <style>
     :root {
       --accent: #FF6B35;
-      --accent-dark: #CC5020;
       --ink: #1a1a1a;
       --bg: #FAF9F6;
       --cols: 3;
       --media-ratio: 68%;
     }
-
     * { box-sizing: border-box; }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -22,12 +20,11 @@
       padding-bottom: 80px;
       color: var(--ink);
     }
-
     header {
       background: #fff;
       border-bottom: 3px solid var(--ink);
       padding: 20px 28px 16px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .header-top {
       display: flex;
@@ -35,7 +32,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo-icon {
@@ -49,35 +46,39 @@
       justify-content: center;
       box-shadow: 3px 3px 0 var(--ink);
     }
-    .title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .title { margin: 0; font-size: 20px; font-weight: 800; }
     .subtitle { margin: 0; font-size: 12px; color: #888; }
-
     .admin-trigger {
-      background: transparent;
-      border: 2px solid #E5E7EB;
-      color: #9CA3AF;
+      background: #fff;
+      border: 2px solid var(--ink);
+      color: var(--ink);
       border-radius: 10px;
-      padding: 5px 11px;
+      padding: 6px 13px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
-    }
-    .admin-trigger:hover, .admin-trigger.active {
-      border-color: var(--ink);
-      color: var(--ink);
-      background: #fff;
       box-shadow: 2px 2px 0 var(--ink);
     }
     .admin-trigger.active {
       background: var(--accent);
       color: #fff;
     }
-
+    .tags-container { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      background: #F3F4F6;
+      color: #555;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--ink); color: #fff; }
     .admin-bar {
       display: none;
       max-width: 960px;
-      margin: 0 auto 24px;
+      margin: 0 auto 22px;
       padding: 14px 18px;
       background: #fff;
       border: 3px solid var(--ink);
@@ -90,7 +91,6 @@
     }
     body.edit-mode .admin-bar { display: flex; }
     .admin-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
     .btn-brutal {
       background: #fff;
       color: var(--ink);
@@ -101,17 +101,10 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 2px 3px 0 var(--ink);
-      transition: transform 0.1s, box-shadow 0.1s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
-    .btn-brutal:hover { transform: translate(-1px, -1px); box-shadow: 3px 4px 0 var(--ink); }
-    .btn-brutal:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-save { background: #10B981; color: #fff; }
     .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-
     .layout-select {
       border: 2px solid var(--ink);
       border-radius: 9px;
@@ -119,23 +112,7 @@
       font-size: 12px;
       font-weight: 700;
       background: #F9FAFB;
-      cursor: pointer;
     }
-
-    .tags-container { display: flex; gap: 6px; flex-wrap: wrap; }
-    .filter-btn {
-      background: #F3F4F6;
-      color: #555;
-      border: 2px solid var(--ink);
-      border-radius: 999px;
-      padding: 4px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all .12s;
-    }
-    .filter-btn.active { background: var(--ink); color: #fff; }
-
     .grid {
       max-width: 960px;
       margin: 0 auto;
@@ -150,24 +127,6 @@
     @media (max-width: 500px) {
       .grid { grid-template-columns: 1fr; }
     }
-
-    body.edit-mode.drag-over-window::after {
-      content: "Drop photos or videos anywhere to import";
-      position: fixed;
-      inset: 16px;
-      background: rgba(255, 107, 53, 0.92);
-      color: #fff;
-      border: 4px dashed #fff;
-      border-radius: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 800;
-      z-index: 999;
-      pointer-events: none;
-    }
-
     .card {
       position: relative;
       background: #fff;
@@ -176,16 +135,7 @@
       overflow: hidden;
       cursor: pointer;
       box-shadow: 4px 5px 0 var(--ink);
-      transition: all .18s cubic-bezier(.34,1.56,.64,1);
     }
-    .card:hover {
-      transform: translateY(-4px) rotate(-0.5deg);
-      box-shadow: 6px 8px 0 var(--ink);
-    }
-    body.edit-mode .card { cursor: grab; }
-    body.edit-mode .card:hover { transform: translateY(-2px); }
-    .card.dragging { opacity: 0.45; border-style: dashed; }
-
     .card-edit-controls {
       display: none;
       position: absolute;
@@ -202,15 +152,9 @@
       border: 2px solid var(--ink);
       background: #fff;
       font-weight: 800;
-      font-size: 13px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 2px 2px 0 var(--ink);
     }
     .mini-icon-btn.del { background: #FEE2E2; color: #B91C1C; }
-
     .card-media { position: relative; padding-top: var(--media-ratio); background: #F9F5F0; }
     .card-media img, .card-media video {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -227,18 +171,6 @@
       font-weight: 700;
       padding: 2px 8px;
     }
-    .staged-badge {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      background: #10B981;
-      color: #fff;
-      border: 2px solid var(--ink);
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
-    }
     .video-badge {
       position: absolute;
       bottom: 8px;
@@ -251,7 +183,7 @@
       color: #fff;
     }
     .card-body { padding: 14px 16px 16px; }
-    .card-title { margin: 0 0 6px; font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .card-title { margin: 0 0 6px; font-weight: 700; font-size: 15px; }
     .card-caption {
       margin: 0 0 10px;
       font-size: 13px;
@@ -263,14 +195,11 @@
       overflow: hidden;
     }
     .card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
-
     .pill {
-      border: 2px solid transparent;
       border-radius: 999px;
       padding: 2px 10px;
       font-size: 11px;
       font-weight: 600;
-      line-height: 1.6;
     }
     .tag-3d-print { background: #EEF2FF; color: #4338CA; }
     .tag-electronics { background: #ECFDF5; color: #065F46; }
@@ -278,7 +207,6 @@
     .tag-metal { background: #F1F5F9; color: #334155; }
     .tag-design { background: #FDF4FF; color: #7E22CE; }
     .tag-other { background: #F0F9FF; color: #0369A1; }
-
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100;
       display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -289,15 +217,7 @@
       overflow: hidden; max-height: 90vh; overflow-y: auto;
     }
     .modal-body { padding: 20px 24px 24px; }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 800;
-      margin: 12px 0 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
+    .field-label { display: block; font-size: 12px; font-weight: 800; margin: 12px 0 4px; }
     .field-input, .field-textarea {
       width: 100%;
       border: 2.5px solid var(--ink);
@@ -306,7 +226,7 @@
       font-family: inherit;
       font-size: 14px;
     }
-    .field-textarea { min-height: 85px; resize: vertical; }
+    .field-textarea { min-height: 85px; }
     .tag-selector { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .tag-toggle {
       border: 2px solid var(--ink);
@@ -317,8 +237,7 @@
       cursor: pointer;
       opacity: 0.45;
     }
-    .tag-toggle.selected { opacity: 1; box-shadow: 2px 2px 0 var(--ink); }
-
+    .tag-toggle.selected { opacity: 1; }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -330,13 +249,11 @@
       font-size: 13px;
       font-weight: 700;
       z-index: 200;
-      box-shadow: 4px 4px 0 var(--accent);
       display: none;
     }
   </style>
 </head>
 <body>
-
   <header>
     <div class="header-top">
       <div class="brand">
@@ -345,35 +262,32 @@
         </div>
         <div>
           <h1 class="title">maker.log</h1>
-          <p class="subtitle">things I built &amp; made</p>
+          <p class="subtitle" id="statusLine">things I built &amp; made</p>
         </div>
       </div>
-      <button class="admin-trigger" id="editToggleBtn" onclick="toggleEditMode()">Edit</button>
+      <button class="admin-trigger" id="editToggleBtn" type="button">Edit</button>
     </div>
     <div class="tags-container" id="filters"></div>
   </header>
 
   <div class="admin-bar" id="adminBar">
     <div class="admin-group">
-      <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden onchange="handleFileSelect(event)">
-      <button class="btn-brutal btn-primary" onclick="document.getElementById('fileInput').click()">+ Import Photo / Video</button>
-      
-      <select class="layout-select" id="colSelect" onchange="updateLayout()" title="Grid Columns">
+      <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+      <button class="btn-brutal btn-primary" id="importBtn" type="button">+ Import Photo / Video</button>
+      <select class="layout-select" id="colSelect">
         <option value="3">3 Columns</option>
         <option value="2">2 Columns</option>
         <option value="1">1 Column</option>
       </select>
-
-      <select class="layout-select" id="ratioSelect" onchange="updateLayout()" title="Card Aspect Ratio">
+      <select class="layout-select" id="ratioSelect">
         <option value="68%">Ratio 16:10</option>
         <option value="75%">Ratio 4:3</option>
         <option value="100%">Ratio 1:1</option>
       </select>
     </div>
-
     <div class="admin-group">
-      <button class="btn-brutal" onclick="openTokenModal(false)" title="GitHub Token Settings">⚙ Token</button>
-      <button class="btn-brutal btn-save" id="publishBtn" onclick="publishToGitHub()" disabled>Publish</button>
+      <button class="btn-brutal" id="tokenBtn" type="button">Token</button>
+      <button class="btn-brutal btn-save" id="publishBtn" type="button" disabled>Publish</button>
     </div>
   </div>
 
@@ -382,50 +296,536 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const REPO_OWNER = "LV6988";
-    const REPO_NAME = "maker-log";
-    const BRANCH = "main";
-    const TAG_LIST = ["all", "3d print", "electronics", "wood", "metal", "design", "other"];
+    (function () {
+      const REPO_OWNER = "LV6988";
+      const REPO_NAME = "maker-log";
+      const BRANCH = "main";
+      const TAG_LIST = ["all", "3d print", "electronics", "wood", "metal", "design", "other"];
 
-    let posts = [];
-    let siteConfig = { cols: "3", ratio: "68%" };
-    let activeFilter = "all";
-    let editMode = false;
-    let hasUnsavedChanges = false;
-    let stagedFiles = new Map();
-    let draggedIndex = null;
+      let posts = [];
+      let siteConfig = { cols: "3", ratio: "68%" };
+      let activeFilter = "all";
+      let editMode = false;
+      let stagedFiles = new Map();
+      let draggedIndex = null;
 
-    window.addEventListener("error", (e) => {
-      showToast("Script error: " + e.message, 6000);
-    });
+      function setStatus(msg) {
+        const el = document.getElementById("statusLine");
+        if (el) el.textContent = msg;
+      }
 
-    function showToast(msg, duration = 3200) {
-      const t = document.getElementById('toast');
-      if (!t) return;
-      t.textContent = msg;
-      t.style.display = 'block';
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => { t.style.display = 'none'; }, duration);
-    }
+      window.addEventListener("error", function (e) {
+        setStatus("Error: " + e.message);
+        showToast("Error: " + e.message, 6000);
+      });
 
-    function markDirty() {
-      hasUnsavedChanges = true;
-      const btn = document.getElementById('publishBtn');
-      btn.disabled = false;
-      btn.textContent = "Publish*";
-    }
+      function showToast(msg, duration) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(t._timer);
+        t._timer = setTimeout(function () { t.style.display = "none"; }, duration || 3200);
+      }
 
-    function getTagClass(tag) {
-      return "tag-" + tag.toLowerCase().replace(/\s+/g, '-');
-    }
+      function markDirty() {
+        const btn = document.getElementById("publishBtn");
+        btn.disabled = false;
+        btn.textContent = "Publish*";
+      }
 
-    function formatDate(dateStr) {
-      const d = new Date(dateStr + 'T12:00:00');
-      if (isNaN(d)) return dateStr || "";
-      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    }
+      function getTagClass(tag) {
+        return "tag-" + tag.toLowerCase().replace(/\s+/g, "-");
+      }
 
-    function applyLayoutCSS() {
-      document.documentElement.style.setProperty('--cols', siteConfig.cols || "3");
-      document.documentElement.style.setProperty('--media-ratio', siteConfig.ratio || "68%");
-      document.getElementById('colSelect').value =
+      function formatDate(dateStr) {
+        const d = new Date((dateStr || "") + "T12:00:00");
+        if (isNaN(d)) return dateStr || "";
+        return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function applyLayoutCSS() {
+        document.documentElement.style.setProperty("--cols", siteConfig.cols || "3");
+        document.documentElement.style.setProperty("--media-ratio", siteConfig.ratio || "68%");
+        document.getElementById("colSelect").value = siteConfig.cols || "3";
+        document.getElementById("ratioSelect").value = siteConfig.ratio || "68%";
+      }
+
+      function renderFilters() {
+        const container = document.getElementById("filters");
+        container.innerHTML = TAG_LIST.map(function (t) {
+          const cls = activeFilter === t ? "filter-btn active" : "filter-btn";
+          return '<button class="' + cls + '" type="button" data-filter="' + t + '">' + t + "</button>";
+        }).join("");
+
+        container.querySelectorAll(".filter-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeFilter = btn.getAttribute("data-filter");
+            renderFilters();
+            renderGrid();
+          });
+        });
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById("grid");
+        const filtered = activeFilter === "all"
+          ? posts
+          : posts.filter(function (p) { return (p.tags || []).indexOf(activeFilter) !== -1; });
+
+        if (!filtered.length) {
+          grid.innerHTML = '<p style="text-align:center; grid-column:1/-1; color:#888;">No posts yet.' +
+            (editMode ? ' Click "+ Import Photo / Video" above to add one.' : "") + "</p>";
+          return;
+        }
+
+        grid.innerHTML = filtered.map(function (p) {
+          const realIdx = posts.findIndex(function (item) { return item.id === p.id; });
+          const mediaSrc = p._previewUrl || p.url;
+          const mediaHtml = p.type === "video"
+            ? '<video src="' + mediaSrc + '" muted playsinline></video><div class="video-badge">VIDEO</div>'
+            : '<img src="' + mediaSrc + '" alt="' + escapeHtml(p.title) + '" loading="lazy">';
+          const tagsHtml = (p.tags || []).map(function (t) {
+            return '<span class="pill ' + getTagClass(t) + '">' + t + "</span>";
+          }).join("");
+
+          return '<div class="card" draggable="' + editMode + '" data-id="' + p.id + '" data-idx="' + realIdx + '">' +
+            '<div class="card-edit-controls">' +
+              '<button class="mini-icon-btn edit-card-btn" type="button" data-id="' + p.id + '">✎</button>' +
+              '<button class="mini-icon-btn del del-card-btn" type="button" data-id="' + p.id + '">✕</button>' +
+            "</div>" +
+            '<div class="card-media">' +
+              mediaHtml +
+              '<div class="date-badge">' + formatDate(p.date) + "</div>" +
+            "</div>" +
+            '<div class="card-body">' +
+              '<div class="card-title">' + escapeHtml(p.title) + "</div>" +
+              '<div class="card-caption">' + escapeHtml(p.caption) + "</div>" +
+              '<div class="card-tags">' + tagsHtml + "</div>" +
+            "</div>" +
+          "</div>";
+        }).join("");
+
+        grid.querySelectorAll(".card").forEach(function (card) {
+          const id = card.getAttribute("data-id");
+          const idx = Number(card.getAttribute("data-idx"));
+          card.addEventListener("click", function () {
+            if (editMode) openEditorModal(id);
+            else openModal(id);
+          });
+          card.addEventListener("dragstart", function () {
+            if (!editMode) return;
+            draggedIndex = idx;
+          });
+          card.addEventListener("dragover", function (e) {
+            if (editMode) e.preventDefault();
+          });
+          card.addEventListener("drop", function (e) {
+            if (!editMode || draggedIndex === null || draggedIndex === idx) return;
+            e.preventDefault();
+            const moved = posts.splice(draggedIndex, 1)[0];
+            posts.splice(idx, 0, moved);
+            draggedIndex = null;
+            markDirty();
+            renderGrid();
+          });
+        });
+
+        grid.querySelectorAll(".edit-card-btn").forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openEditorModal(btn.getAttribute("data-id"));
+          });
+        });
+
+        grid.querySelectorAll(".del-card-btn").forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const id = btn.getAttribute("data-id");
+            const post = posts.find(function (item) { return item.id === id; });
+            if (post && post._previewUrl) stagedFiles.delete(post.url);
+            posts = posts.filter(function (item) { return item.id !== id; });
+            markDirty();
+            renderGrid();
+          });
+        });
+      }
+
+      function closeModal() {
+        document.getElementById("modal-container").innerHTML = "";
+      }
+
+      function openModal(id) {
+        const post = posts.find(function (p) { return p.id === id; });
+        if (!post) return;
+        const mediaSrc = post._previewUrl || post.url;
+        const mediaHtml = post.type === "video"
+          ? '<video src="' + mediaSrc + '" controls autoplay style="width:100%; display:block; max-height:420px; background:#000;"></video>'
+          : '<img src="' + mediaSrc + '" style="width:100%; display:block; max-height:460px; object-fit:contain; background:#111;">';
+        const tagsHtml = (post.tags || []).map(function (t) {
+          return '<span class="pill ' + getTagClass(t) + '">' + t + "</span>";
+        }).join("");
+
+        const container = document.getElementById("modal-container");
+        container.innerHTML =
+          '<div class="modal-overlay" id="modalBg">' +
+            '<div class="modal-content">' +
+              mediaHtml +
+              '<div class="modal-body">' +
+                '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">' +
+                  '<h2 style="margin:0; font-size:20px; font-weight:700;">' + escapeHtml(post.title) + "</h2>" +
+                  '<button id="closeModalBtn" type="button" style="background:#1a1a1a; color:#fff; border:none; border-radius:8px; width:28px; height:28px; cursor:pointer;">✕</button>' +
+                "</div>" +
+                '<p style="margin:0 0 14px; font-size:14px; color:#444; line-height:1.6;">' + escapeHtml(post.caption) + "</p>" +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + tagsHtml + "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>";
+
+        document.getElementById("modalBg").addEventListener("click", closeModal);
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+        container.querySelector(".modal-content").addEventListener("click", function (e) { e.stopPropagation(); });
+      }
+
+      function openEditorModal(id) {
+        const post = posts.find(function (p) { return p.id === id; });
+        if (!post) return;
+        const selectableTags = TAG_LIST.filter(function (t) { return t !== "all"; });
+        const tagButtons = selectableTags.map(function (t) {
+          const sel = (post.tags || []).indexOf(t) !== -1 ? " selected" : "";
+          return '<button type="button" class="tag-toggle ' + getTagClass(t) + sel + '" data-tag="' + t + '">' + t + "</button>";
+        }).join("");
+
+        const container = document.getElementById("modal-container");
+        container.innerHTML =
+          '<div class="modal-overlay" id="modalBg">' +
+            '<div class="modal-content">' +
+              '<div class="modal-body">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                  '<h2 style="margin:0; font-size:18px; font-weight:800;">Edit Card</h2>' +
+                  '<button id="closeModalBtn" type="button" style="background:#1a1a1a; color:#fff; border:none; border-radius:8px; width:28px; height:28px; cursor:pointer;">✕</button>' +
+                "</div>" +
+                '<label class="field-label">Title</label>' +
+                '<input class="field-input" id="editTitle" value="' + escapeHtml(post.title) + '">' +
+                '<label class="field-label">Caption</label>' +
+                '<textarea class="field-textarea" id="editCaption">' + escapeHtml(post.caption) + "</textarea>" +
+                '<label class="field-label">Date</label>' +
+                '<input class="field-input" type="date" id="editDate" value="' + escapeHtml(post.date) + '">' +
+                '<label class="field-label">Tags</label>' +
+                '<div class="tag-selector" id="editTags">' + tagButtons + "</div>" +
+                '<div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">' +
+                  '<button class="btn-brutal" id="cancelEditBtn" type="button">Cancel</button>' +
+                  '<button class="btn-brutal btn-primary" id="saveEditBtn" type="button">Done</button>' +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>";
+
+        document.getElementById("modalBg").addEventListener("click", closeModal);
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+        document.getElementById("cancelEditBtn").addEventListener("click", closeModal);
+        container.querySelector(".modal-content").addEventListener("click", function (e) { e.stopPropagation(); });
+
+        container.querySelectorAll(".tag-toggle").forEach(function (tb) {
+          tb.addEventListener("click", function () { tb.classList.toggle("selected"); });
+        });
+
+        document.getElementById("saveEditBtn").addEventListener("click", function () {
+          post.title = document.getElementById("editTitle").value.trim() || "Untitled";
+          post.caption = document.getElementById("editCaption").value.trim();
+          post.date = document.getElementById("editDate").value || post.date;
+          const chosen = Array.from(container.querySelectorAll("#editTags .tag-toggle.selected")).map(function (el) {
+            return el.getAttribute("data-tag");
+          });
+          post.tags = chosen.length ? chosen : ["other"];
+          markDirty();
+          closeModal();
+          renderGrid();
+        });
+      }
+
+      function getToken() {
+        try {
+          return localStorage.getItem("makerlog_gh_token") || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function setTokenValue(val) {
+        try {
+          if (val) localStorage.setItem("makerlog_gh_token", val);
+          else localStorage.removeItem("makerlog_gh_token");
+        } catch (e) {}
+      }
+
+      function setEditMode(enable) {
+        editMode = enable;
+        document.body.classList.toggle("edit-mode", editMode);
+        const btn = document.getElementById("editToggleBtn");
+        btn.classList.toggle("active", editMode);
+        btn.textContent = editMode ? "Done" : "Edit";
+        renderGrid();
+      }
+
+      function openTokenModal(activateAfterSave) {
+        const container = document.getElementById("modal-container");
+        container.innerHTML =
+          '<div class="modal-overlay" id="modalBg">' +
+            '<div class="modal-content">' +
+              '<div class="modal-body">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                  '<h2 style="margin:0; font-size:18px; font-weight:800;">GitHub Token</h2>' +
+                  '<button id="closeModalBtn" type="button" style="background:#1a1a1a; color:#fff; border:none; border-radius:8px; width:28px; height:28px; cursor:pointer;">✕</button>' +
+                "</div>" +
+                '<p style="margin:10px 0 8px; font-size:13px; color:#555;">Needs <strong>Contents: Read &amp; write</strong> on LV6988/maker-log.</p>' +
+                '<input class="field-input" type="password" id="tokenInput" placeholder="github_pat_..." value="' + escapeHtml(getToken()) + '">' +
+                '<div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">' +
+                  '<button class="btn-brutal" id="cancelTokenBtn" type="button">Cancel</button>' +
+                  '<button class="btn-brutal btn-primary" id="saveTokenBtn" type="button">Save</button>' +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>";
+
+        document.getElementById("modalBg").addEventListener("click", closeModal);
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+        document.getElementById("cancelTokenBtn").addEventListener("click", closeModal);
+        container.querySelector(".modal-content").addEventListener("click", function (e) { e.stopPropagation(); });
+
+        document.getElementById("saveTokenBtn").addEventListener("click", function () {
+          const val = (document.getElementById("tokenInput").value || "").trim();
+          setTokenValue(val);
+          closeModal();
+          if (val) {
+            showToast("Token saved.");
+            if (activateAfterSave) setEditMode(true);
+          }
+        });
+      }
+
+      function compressImageToWebP(file, maxDim, quality) {
+        return new Promise(function (resolve, reject) {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/webp", quality);
+            resolve({ dataUrl: dataUrl, base64: dataUrl.split(",")[1] });
+          };
+          img.onerror = reject;
+          img.src = url;
+        });
+      }
+
+      function readFileAsBase64(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () {
+            const dataUrl = reader.result;
+            resolve({ dataUrl: dataUrl, base64: dataUrl.split(",")[1] });
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleFiles(files) {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const isVideo = file.type.indexOf("video/") === 0;
+          const isImage = file.type.indexOf("image/") === 0;
+          if (!isVideo && !isImage) continue;
+
+          const id = "post-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+          const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9-_]/g, "-").toLowerCase();
+          const today = new Date().toISOString().split("T")[0];
+
+          if (isImage) {
+            const comp = await compressImageToWebP(file, 1600, 0.86);
+            const repoPath = "media/" + today + "-" + cleanName + "-" + id.slice(-4) + ".webp";
+            stagedFiles.set(repoPath, comp.base64);
+            posts.unshift({
+              id: id,
+              title: file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "),
+              caption: "",
+              date: today,
+              type: "image",
+              url: repoPath,
+              tags: ["design"],
+              _previewUrl: comp.dataUrl
+            });
+          } else {
+            const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
+            const repoPath = "media/" + today + "-" + cleanName + "-" + id.slice(-4) + "." + ext;
+            const raw = await readFileAsBase64(file);
+            stagedFiles.set(repoPath, raw.base64);
+            posts.unshift({
+              id: id,
+              title: file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "),
+              caption: "",
+              date: today,
+              type: "video",
+              url: repoPath,
+              tags: ["design"],
+              _previewUrl: raw.dataUrl
+            });
+          }
+        }
+        activeFilter = "all";
+        renderFilters();
+        markDirty();
+        renderGrid();
+        if (posts[0]) openEditorModal(posts[0].id);
+      }
+
+      async function githubRequest(path, options) {
+        const token = getToken();
+        const res = await fetch(
+          "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/contents/" + path,
+          Object.assign({}, options || {}, {
+            headers: Object.assign({
+              "Authorization": "Bearer " + token,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            }, (options && options.headers) || {})
+          })
+        );
+        if (!res.ok) {
+          const err = await res.json().catch(function () { return {}; });
+          throw new Error(err.message || ("HTTP " + res.status));
+        }
+        return res.json();
+      }
+
+      async function getFileSha(path) {
+        try {
+          const d = await githubRequest(path + "?ref=" + BRANCH, { method: "GET" });
+          return d.sha;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function publishToGitHub() {
+        if (!getToken()) {
+          openTokenModal(false);
+          return;
+        }
+        const btn = document.getElementById("publishBtn");
+        btn.disabled = true;
+        btn.textContent = "Publishing...";
+        try {
+          const entries = Array.from(stagedFiles.entries());
+          for (let i = 0; i < entries.length; i++) {
+            const repoPath = entries[i][0];
+            const base64Content = entries[i][1];
+            showToast("Uploading " + (i + 1) + "/" + entries.length + "...", 8000);
+            const sha = await getFileSha(repoPath);
+            const body = { message: "Add " + repoPath, content: base64Content, branch: BRANCH };
+            if (sha) body.sha = sha;
+            await githubRequest(repoPath, { method: "PUT", body: JSON.stringify(body) });
+          }
+
+          showToast("Saving projects.json...", 8000);
+          const cleanPosts = posts.map(function (p) {
+            const copy = Object.assign({}, p);
+            delete copy._previewUrl;
+            return copy;
+          });
+          const jsonString = JSON.stringify({ config: siteConfig, posts: cleanPosts }, null, 2);
+          const jsonBase64 = btoa(unescape(encodeURIComponent(jsonString)));
+          const jsonSha = await getFileSha("projects.json");
+          const jsonBody = { message: "Update maker.log", content: jsonBase64, branch: BRANCH };
+          if (jsonSha) jsonBody.sha = jsonSha;
+          await githubRequest("projects.json", { method: "PUT", body: JSON.stringify(jsonBody) });
+
+          stagedFiles.clear();
+          posts = cleanPosts;
+          btn.textContent = "Publish";
+          renderGrid();
+          showToast("Published! Updates in ~30s.", 4000);
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Publish*";
+          showToast("Error: " + err.message, 6000);
+        }
+      }
+
+      document.getElementById("editToggleBtn").addEventListener("click", function () {
+        if (!editMode) {
+          if (!getToken()) openTokenModal(true);
+          else setEditMode(true);
+        } else {
+          setEditMode(false);
+        }
+      });
+
+      document.getElementById("tokenBtn").addEventListener("click", function () {
+        openTokenModal(false);
+      });
+
+      document.getElementById("importBtn").addEventListener("click", function () {
+        document.getElementById("fileInput").click();
+      });
+
+      document.getElementById("fileInput").addEventListener("change", function (e) {
+        const list = Array.from((e.target && e.target.files) || []);
+        if (list.length) handleFiles(list);
+        e.target.value = "";
+      });
+
+      document.getElementById("colSelect").addEventListener("change", function () {
+        siteConfig.cols = this.value;
+        applyLayoutCSS();
+        markDirty();
+      });
+
+      document.getElementById("ratioSelect").addEventListener("change", function () {
+        siteConfig.ratio = this.value;
+        applyLayoutCSS();
+        markDirty();
+      });
+
+      document.getElementById("publishBtn").addEventListener("click", publishToGitHub);
+
+      renderFilters();
+      renderGrid();
+      setStatus("things I built & made");
+
+      fetch("projects.json?t=" + Date.now())
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          if (Array.isArray(data)) posts = data;
+          else {
+            posts = data.posts || [];
+            if (data.config) siteConfig = Object.assign({}, siteConfig, data.config);
+          }
+          applyLayoutCSS();
+          renderFilters();
+          renderGrid();
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
