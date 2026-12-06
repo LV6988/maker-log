@@ -10,6 +10,8 @@
       --accent-dark: #CC5020;
       --ink: #1a1a1a;
       --bg: #FAF9F6;
+      --cols: 3;
+      --media-ratio: 68%;
     }
 
     * { box-sizing: border-box; }
@@ -17,7 +19,7 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       margin: 0;
-      padding-bottom: 60px;
+      padding-bottom: 80px;
       color: var(--ink);
     }
 
@@ -51,6 +53,78 @@
     .title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
     .subtitle { margin: 0; font-size: 12px; color: #888; }
 
+    /* Subtle Admin Trigger */
+    .admin-trigger {
+      background: transparent;
+      border: 2px solid #E5E7EB;
+      color: #9CA3AF;
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .admin-trigger:hover, .admin-trigger.active {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .admin-trigger.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Admin Toolbar */
+    .admin-bar {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto 24px;
+      padding: 14px 18px;
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 4px 5px 0 var(--ink);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    body.edit-mode .admin-bar { display: flex; }
+    .admin-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn-brutal {
+      background: #fff;
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 3px 0 var(--ink);
+      transition: transform 0.1s, box-shadow 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-brutal:hover { transform: translate(-1px, -1px); box-shadow: 3px 4px 0 var(--ink); }
+    .btn-brutal:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-save { background: #10B981; color: #fff; }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .layout-select {
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #F9FAFB;
+      cursor: pointer;
+    }
+
     /* Tags Navigation */
     .tags-container { display: flex; gap: 6px; flex-wrap: wrap; }
     .filter-btn {
@@ -68,16 +142,41 @@
 
     /* Main Grid */
     .grid {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 0 20px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
       gap: 22px;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr)); }
+    }
+    @media (max-width: 500px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* Dropzone highlight when dragging files from OS */
+    body.edit-mode.drag-over-window::after {
+      content: "Drop photos or videos anywhere to import";
+      position: fixed;
+      inset: 16px;
+      background: rgba(255, 107, 53, 0.92);
+      color: #fff;
+      border: 4px dashed #fff;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      z-index: 999;
+      pointer-events: none;
     }
 
     /* Card Component */
     .card {
+      position: relative;
       background: #fff;
       border: 3px solid var(--ink);
       border-radius: 20px;
@@ -90,7 +189,42 @@
       transform: translateY(-4px) rotate(-0.5deg);
       box-shadow: 6px 8px 0 var(--ink);
     }
-    .card-media { position: relative; padding-top: 68%; background: #F9F5F0; }
+    body.edit-mode .card {
+      cursor: grab;
+    }
+    body.edit-mode .card:hover {
+      transform: translateY(-2px);
+    }
+    .card.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+    .card-edit-controls {
+      display: none;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 10;
+      gap: 6px;
+    }
+    body.edit-mode .card-edit-controls { display: flex; }
+    .mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .mini-icon-btn.del { background: #FEE2E2; color: #B91C1C; }
+
+    .card-media { position: relative; padding-top: var(--media-ratio); background: #F9F5F0; }
     .card-media img, .card-media video {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
     }
@@ -106,11 +240,23 @@
       font-weight: 700;
       padding: 2px 8px;
     }
+    .staged-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: #10B981;
+      color: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+    }
     .video-badge {
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(0,0,0,0.6);
+      background: rgba(0,0,0,0.7);
       border-radius: 6px;
       padding: 2px 8px;
       font-size: 10px;
@@ -158,6 +304,52 @@
       overflow: hidden; max-height: 90vh; overflow-y: auto;
     }
     .modal-body { padding: 20px 24px 24px; }
+
+    /* Form Controls inside Editor Modal */
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin: 12px 0 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .field-textarea { min-height: 85px; resize: vertical; }
+    .tag-selector { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .tag-toggle {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0.45;
+    }
+    .tag-toggle.selected { opacity: 1; box-shadow: 2px 2px 0 var(--ink); }
+
+    /* Status Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 200;
+      box-shadow: 4px 4px 0 var(--accent);
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -173,35 +365,108 @@
           <p class="subtitle">things I built &amp; made</p>
         </div>
       </div>
+      <button class="admin-trigger" id="editToggleBtn" onclick="toggleEditMode()">Edit</button>
     </div>
     <div class="tags-container" id="filters"></div>
   </header>
 
+  <!-- Floating Admin Toolbar -->
+  <div class="admin-bar" id="adminBar">
+    <div class="admin-group">
+      <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden onchange="handleFileSelect(event)">
+      <button class="btn-brutal btn-primary" onclick="document.getElementById('fileInput').click()">+ Import Photo / Video</button>
+      
+      <select class="layout-select" id="colSelect" onchange="updateLayout()" title="Grid Columns">
+        <option value="3">3 Columns</option>
+        <option value="2">2 Columns</option>
+        <option value="1">1 Column</option>
+      </select>
+
+      <select class="layout-select" id="ratioSelect" onchange="updateLayout()" title="Card Aspect Ratio">
+        <option value="68%">Ratio 16:10</option>
+        <option value="75%">Ratio 4:3</option>
+        <option value="100%">Ratio 1:1</option>
+      </select>
+    </div>
+
+    <div class="admin-group">
+      <button class="btn-brutal" onclick="promptToken(true)" title="GitHub Token Settings">⚙ Token</button>
+      <button class="btn-brutal btn-save" id="publishBtn" onclick="publishToGitHub()" disabled>Publish</button>
+    </div>
+  </div>
+
   <main class="grid" id="grid"></main>
   <div id="modal-container"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
+    const REPO_OWNER = "LV6988";
+    const REPO_NAME = "maker-log";
+    const BRANCH = "main";
     const TAG_LIST = ["all", "3d print", "electronics", "wood", "metal", "design", "other"];
+
     let posts = [];
+    let siteConfig = { cols: "3", ratio: "68%" };
     let activeFilter = "all";
+    let editMode = false;
+    let hasUnsavedChanges = false;
+    let stagedFiles = new Map(); // path -> base64 content (without data: prefix)
+    let draggedIndex = null;
+
+    function showToast(msg, duration = 3200) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = 'none'; }, duration);
+    }
+
+    function markDirty() {
+      hasUnsavedChanges = true;
+      const btn = document.getElementById('publishBtn');
+      btn.disabled = false;
+      btn.textContent = `Publish*`;
+    }
 
     function getTagClass(tag) {
-      const clean = tag.toLowerCase().replace(/\s+/g, '-');
-      return `tag-${clean}`;
+      return `tag-${tag.toLowerCase().replace(/\s+/g, '-')}`;
     }
 
     function formatDate(dateStr) {
-      const d = new Date(dateStr);
+      const d = new Date(dateStr + 'T12:00:00');
+      if (isNaN(d)) return dateStr;
       return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    function applyLayoutCSS() {
+      document.documentElement.style.setProperty('--cols', siteConfig.cols || "3");
+      document.documentElement.style.setProperty('--media-ratio', siteConfig.ratio || "68%");
+      document.getElementById('colSelect').value = siteConfig.cols || "3";
+      document.getElementById('ratioSelect').value = siteConfig.ratio || "68%";
+    }
+
+    function updateLayout() {
+      siteConfig.cols = document.getElementById('colSelect').value;
+      siteConfig.ratio = document.getElementById('ratioSelect').value;
+      applyLayoutCSS();
+      markDirty();
     }
 
     async function loadData() {
       try {
-        const res = await fetch('projects.json');
-        posts = await res.json();
+        // Cache-busting query param so fresh commits show immediately
+        const res = await fetch(`projects.json?t=${Date.now()}`);
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          posts = data;
+        } else {
+          posts = data.posts || [];
+          if (data.config) siteConfig = { ...siteConfig, ...data.config };
+        }
       } catch (err) {
         posts = [];
       }
+      applyLayoutCSS();
       renderFilters();
       renderGrid();
     }
@@ -221,51 +486,283 @@
 
     function renderGrid() {
       const grid = document.getElementById('grid');
-      const filtered = activeFilter === "all" ? posts : posts.filter(p => p.tags.includes(activeFilter));
+      const filtered = activeFilter === "all" ? posts : posts.filter(p => (p.tags || []).includes(activeFilter));
 
       if (!filtered.length) {
-        grid.innerHTML = `<p style="text-align:center; grid-column:1/-1; color:#999;">No posts found.</p>`;
+        grid.innerHTML = `<p style="text-align:center; grid-column:1/-1; color:#999;">No posts yet. ${editMode ? 'Click "+ Import Photo / Video" above to add your first build!' : ''}</p>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(p => `
-        <div class="card" onclick="openModal('${p.id}')">
+      grid.innerHTML = filtered.map((p) => {
+        const realIdx = posts.findIndex(item => item.id === p.id);
+        const mediaSrc = p._previewUrl || p.url;
+        const isStaged = Boolean(p._previewUrl);
+        return `
+        <div class="card" 
+             draggable="${editMode}"
+             ondragstart="onDragStart(event, ${realIdx})"
+             ondragover="onDragOver(event)"
+             ondrop="onDrop(event, ${realIdx})"
+             ondragend="onDragEnd(event)"
+             onclick="handleCardClick('${p.id}')">
+          <div class="card-edit-controls" onclick="event.stopPropagation()">
+            <button class="mini-icon-btn" title="Edit details" onclick="openEditorModal('${p.id}')">✎</button>
+            <button class="mini-icon-btn del" title="Delete post" onclick="deletePost('${p.id}')">✕</button>
+          </div>
           <div class="card-media">
             ${p.type === 'video' 
-              ? `<video src="${p.url}" muted></video><div class="video-badge">VIDEO</div>` 
-              : `<img src="${p.url}" alt="${p.title}">`
+              ? `<video src="${mediaSrc}" muted playsinline></video><div class="video-badge">VIDEO</div>` 
+              : `<img src="${mediaSrc}" alt="${p.title}" loading="lazy">`
             }
             <div class="date-badge">${formatDate(p.date)}</div>
+            ${isStaged ? `<div class="staged-badge">NEW</div>` : ''}
           </div>
           <div class="card-body">
             <div class="card-title">${p.title}</div>
             <div class="card-caption">${p.caption}</div>
             <div class="card-tags">
-              ${p.tags.map(t => `<span class="pill ${getTagClass(t)}">${t}</span>`).join('')}
+              ${(p.tags || []).map(t => `<span class="pill ${getTagClass(t)}">${t}</span>`).join('')}
             </div>
           </div>
         </div>
-      `).join('');
+      `}).join('');
     }
 
+    function handleCardClick(id) {
+      if (editMode) {
+        openEditorModal(id);
+      } else {
+        openModal(id);
+      }
+    }
+
+    /* --- DRAG & DROP REORDERING --- */
+    function onDragStart(e, idx) {
+      if (!editMode) return;
+      draggedIndex = idx;
+      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+    function onDragOver(e) {
+      if (!editMode) return;
+      e.preventDefault();
+    }
+    function onDrop(e, targetIdx) {
+      if (!editMode || draggedIndex === null || draggedIndex === targetIdx) return;
+      e.preventDefault();
+      const [moved] = posts.splice(draggedIndex, 1);
+      posts.splice(targetIdx, 0, moved);
+      draggedIndex = null;
+      markDirty();
+      renderGrid();
+    }
+    function onDragEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+      draggedIndex = null;
+    }
+
+    /* --- IMPORT & IMAGE COMPRESSION --- */
+    async function handleFileSelect(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      await importFiles(files);
+      e.target.value = '';
+    }
+
+    async function importFiles(files) {
+      for (const file of files) {
+        const isVideo = file.type.startsWith('video/');
+        const isImage = file.type.startsWith('image/');
+        if (!isVideo && !isImage) {
+          showToast(`Skipped unsupported file: ${file.name}`);
+          continue;
+        }
+
+        if (isVideo && file.size > 48 * 1024 * 1024) {
+          showToast(`Video "${file.name}" is over 48 MB—compress it first for GitHub.`);
+          continue;
+        }
+
+        const id = `post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const cleanBaseName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9-_]/g, "-").toLowerCase();
+        const today = new Date().toISOString().split('T')[0];
+
+        if (isImage) {
+          showToast(`Optimizing ${file.name}...`);
+          const { base64, dataUrl } = await compressImageToWebP(file, 1600, 0.86);
+          const repoPath = `media/${today}-${cleanBaseName}-${id.slice(-4)}.webp`;
+          stagedFiles.set(repoPath, base64);
+
+          posts.unshift({
+            id,
+            title: file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "),
+            caption: "Work in progress...",
+            date: today,
+            type: "image",
+            url: repoPath,
+            tags: ["design"],
+            _previewUrl: dataUrl
+          });
+        } else {
+          showToast(`Staging video ${file.name}...`);
+          const ext = file.name.split('.').pop().toLowerCase() || 'mp4';
+          const repoPath = `media/${today}-${cleanBaseName}-${id.slice(-4)}.${ext}`;
+          const { base64, dataUrl } = await readFileAsBase64(file);
+          stagedFiles.set(repoPath, base64);
+
+          posts.unshift({
+            id,
+            title: file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "),
+            caption: "Build clip",
+            date: today,
+            type: "video",
+            url: repoPath,
+            tags: ["design"],
+            _previewUrl: dataUrl
+          });
+        }
+      }
+
+      activeFilter = "all";
+      renderFilters();
+      markDirty();
+      renderGrid();
+      if (posts[0]) openEditorModal(posts[0].id);
+    }
+
+    function compressImageToWebP(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/webp', quality);
+          resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* --- INLINE POST EDITOR MODAL --- */
+    function openEditorModal(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      const selectableTags = TAG_LIST.filter(t => t !== "all");
+
+      document.getElementById('modal-container').innerHTML = `
+        <div class="modal-overlay" onclick="closeModal()">
+          <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 style="margin:0; font-size:18px; font-weight:800;">Edit Build Card</h2>
+                <button onclick="closeModal()" style="background:#1a1a1a; color:#fff; border:none; border-radius:8px; width:28px; height:28px; cursor:pointer;">✕</button>
+              </div>
+
+              <label class="field-label">Title</label>
+              <input class="field-input" id="editTitle" value="${escapeHtml(post.title)}">
+
+              <label class="field-label">Caption / Notes</label>
+              <textarea class="field-textarea" id="editCaption">${escapeHtml(post.caption)}</textarea>
+
+              <label class="field-label">Date</label>
+              <input class="field-input" type="date" id="editDate" value="${post.date}">
+
+              <label class="field-label">Tags</label>
+              <div class="tag-selector" id="editTags">
+                ${selectableTags.map(t => `
+                  <button type="button" 
+                          class="tag-toggle ${getTagClass(t)} ${(post.tags || []).includes(t) ? 'selected' : ''}"
+                          onclick="this.classList.toggle('selected')"
+                          data-tag="${t}">${t}</button>
+                `).join('')}
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                <button class="btn-brutal" onclick="closeModal()">Cancel</button>
+                <button class="btn-brutal btn-primary" onclick="savePostEdits('${post.id}')">Done</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function savePostEdits(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      post.title = document.getElementById('editTitle').value.trim() || "Untitled";
+      post.caption = document.getElementById('editCaption').value.trim();
+      post.date = document.getElementById('editDate').value || post.date;
+      const selected = Array.from(document.querySelectorAll('#editTags .tag-toggle.selected')).map(el => el.dataset.tag);
+      post.tags = selected.length ? selected : ["other"];
+
+      markDirty();
+      closeModal();
+      renderGrid();
+    }
+
+    function deletePost(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      if (!confirm(`Remove "${post.title}" from your log?`)) return;
+      if (post._previewUrl) stagedFiles.delete(post.url);
+      posts = posts.filter(p => p.id !== id);
+      markDirty();
+      renderGrid();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /* --- VIEWER MODAL --- */
     function openModal(id) {
       const post = posts.find(p => p.id === id);
       if (!post) return;
+      const mediaSrc = post._previewUrl || post.url;
       document.getElementById('modal-container').innerHTML = `
         <div class="modal-overlay" onclick="closeModal()">
           <div class="modal-content" onclick="event.stopPropagation()">
             ${post.type === 'video' 
-              ? `<video src="${post.url}" controls style="width:100%; display:block; max-height:320px; background:#000;"></video>`
-              : `<img src="${post.url}" style="width:100%; display:block; max-height:320px; object-fit:cover;">`
+              ? `<video src="${mediaSrc}" controls autoplay style="width:100%; display:block; max-height:420px; background:#000;"></video>`
+              : `<img src="${mediaSrc}" style="width:100%; display:block; max-height:460px; object-fit:contain; background:#111;">`
             }
             <div class="modal-body">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
                 <h2 style="margin:0; font-size:20px; font-weight:700;">${post.title}</h2>
                 <button onclick="closeModal()" style="background:#1a1a1a; color:#fff; border:none; border-radius:8px; width:28px; height:28px; cursor:pointer;">✕</button>
               </div>
-              <p style="margin:0 0 14px; font-size:14px; color:#444; line-height:1.6;">${post.caption}</p>
+              <p style="margin:0 0 14px; font-size:14px; color:#444; line-height:1.6; white-space:pre-line;">${post.caption}</p>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                ${post.tags.map(t => `<span class="pill ${getTagClass(t)}">${t}</span>`).join('')}
+                ${(post.tags || []).map(t => `<span class="pill ${getTagClass(t)}">${t}</span>`).join('')}
               </div>
             </div>
           </div>
@@ -277,7 +774,153 @@
       document.getElementById('modal-container').innerHTML = '';
     }
 
-    loadData();
-  </script>
-</body>
-</html>
+    /* --- GITHUB API AUTH & PUBLISH --- */
+    function getToken() {
+      return localStorage.getItem('makerlog_gh_token') || '';
+    }
+
+    function promptToken(force = false) {
+      let token = getToken();
+      if (!token || force) {
+        const input = prompt(
+          "Enter your GitHub Personal Access Token (saved locally in this browser only).\n\nNeeds 'Contents: Read & Write' permission for LV6988/maker-log:",
+          token
+        );
+        if (input === null) return Boolean(token);
+        token = input.trim();
+        if (token) {
+          localStorage.setItem('makerlog_gh_token', token);
+          showToast("GitHub token saved locally.");
+        } else {
+          localStorage.removeItem('makerlog_gh_token');
+        }
+      }
+      return Boolean(token);
+    }
+
+    function toggleEditMode() {
+      if (!editMode && !promptToken(false)) return;
+      editMode = !editMode;
+      document.body.classList.toggle('edit-mode', editMode);
+      const btn = document.getElementById('editToggleBtn');
+      btn.classList.toggle('active', editMode);
+      btn.textContent = editMode ? 'Done Editing' : 'Edit';
+      renderGrid();
+    }
+
+    // Keyboard shortcut: Ctrl+E or Cmd+E to toggle Edit Mode
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        toggleEditMode();
+      }
+    });
+
+    // Drag files from desktop anywhere onto the window while in Edit Mode
+    window.addEventListener('dragover', (e) => {
+      if (editMode && e.dataTransfer.types.includes('Files')) {
+        e.preventDefault();
+        document.body.classList.add('drag-over-window');
+      }
+    });
+    window.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) document.body.classList.remove('drag-over-window');
+    });
+    window.addEventListener('drop', async (e) => {
+      document.body.classList.remove('drag-over-window');
+      if (editMode && e.dataTransfer.files && e.dataTransfer.files.length) {
+        e.preventDefault();
+        await importFiles(Array.from(e.dataTransfer.files));
+      }
+    });
+
+    async function githubRequest(path, options = {}) {
+      const token = getToken();
+      const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`, {
+        ...options,
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub API error (${res.status})`);
+      }
+      return res.json();
+    }
+
+    async function getFileSha(path) {
+      try {
+        const data = await githubRequest(`${path}?ref=${BRANCH}`);
+        return data.sha;
+      } catch {
+        return null;
+      }
+    }
+
+    async function publishToGitHub() {
+      const token = getToken();
+      if (!token) {
+        promptToken(true);
+        return;
+      }
+
+      const btn = document.getElementById('publishBtn');
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+
+      try {
+        // 1. Upload staged media files
+        let uploaded = 0;
+        for (const [repoPath, base64Content] of stagedFiles.entries()) {
+          uploaded++;
+          showToast(`Uploading media (${uploaded}/${stagedFiles.size})...`, 10000);
+          const existingSha = await getFileSha(repoPath);
+          await githubRequest(repoPath, {
+            method: "PUT",
+            body: JSON.stringify({
+              message: `Add media ${repoPath}`,
+              content: base64Content,
+              branch: BRANCH,
+              ...(existingSha ? { sha: existingSha } : {})
+            })
+          });
+        }
+
+        // 2. Clean temporary preview fields and commit projects.json
+        showToast("Updating projects.json...", 10000);
+        const cleanPosts = posts.map(({ _previewUrl, ...rest }) => rest);
+        const payload = {
+          config: siteConfig,
+          posts: cleanPosts
+        };
+
+        const jsonString = JSON.stringify(payload, null, 2);
+        const jsonBase64 = btoa(unescape(encodeURIComponent(jsonString)));
+        const jsonSha = await getFileSha("projects.json");
+
+        await githubRequest("projects.json", {
+          method: "PUT",
+          body: JSON.stringify({
+            message: "Update maker.log projects & layout",
+            content: jsonBase64,
+            branch: BRANCH,
+            ...(jsonSha ? { sha: jsonSha } : {})
+          })
+        });
+
+        // Clear staging state
+        stagedFiles.clear();
+        posts = cleanPosts;
+        hasUnsavedChanges = false;
+        btn.textContent = "Publish";
+        renderGrid();
+        showToast("Published! Live site updates in ~30 seconds.", 4500);
+
+      } catch (err) {
+        console.error(err);
+        btn.disabled = false;
+        btn.textContent = "Publish
