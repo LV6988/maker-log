@@ -63,6 +63,15 @@
       background: var(--accent);
       color: #fff;
     }
+
+    /* Filter + Search + Sort Row */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
     .tags-container { display: flex; gap: 6px; flex-wrap: wrap; }
     .filter-btn {
       background: #F3F4F6;
@@ -75,6 +84,27 @@
       cursor: pointer;
     }
     .filter-btn.active { background: var(--ink); color: #fff; }
+    .search-sort-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #F9FAFB;
+      width: 170px;
+      outline: none;
+    }
+    .search-input:focus {
+      background: #fff;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
     .admin-bar {
       display: none;
       max-width: 960px;
@@ -112,6 +142,7 @@
       font-size: 12px;
       font-weight: 700;
       background: #F9FAFB;
+      cursor: pointer;
     }
     .grid {
       max-width: 960px;
@@ -135,6 +166,11 @@
       overflow: hidden;
       cursor: pointer;
       box-shadow: 4px 5px 0 var(--ink);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 6px 7px 0 var(--ink);
     }
     .card-edit-controls {
       display: none;
@@ -152,8 +188,11 @@
       border: 2px solid var(--ink);
       background: #fff;
       font-weight: 800;
+      font-size: 13px;
       cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
     }
+    .mini-icon-btn.clone { background: #EFF6FF; color: #1D4ED8; }
     .mini-icon-btn.del { background: #FEE2E2; color: #B91C1C; }
     .card-media { position: relative; padding-top: var(--media-ratio); background: #F9F5F0; }
     .card-media img, .card-media video {
@@ -193,6 +232,12 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+    .caption-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      word-break: break-all;
     }
     .card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
     .pill {
@@ -267,7 +312,17 @@
       </div>
       <button class="admin-trigger" id="editToggleBtn" type="button">Edit</button>
     </div>
-    <div class="tags-container" id="filters"></div>
+    <div class="controls-row">
+      <div class="tags-container" id="filters"></div>
+      <div class="search-sort-group">
+        <input class="search-input" id="searchInput" type="search" placeholder="Search builds...">
+        <select class="layout-select" id="sortSelect" title="Sort order">
+          <option value="custom">Custom Order</option>
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+        </select>
+      </div>
+    </div>
   </header>
 
   <div class="admin-bar" id="adminBar">
@@ -305,6 +360,8 @@
       let posts = [];
       let siteConfig = { cols: "3", ratio: "68%" };
       let activeFilter = "all";
+      let searchQuery = "";
+      let sortMode = "custom";
       let editMode = false;
       let stagedFiles = new Map();
       let draggedIndex = null;
@@ -352,6 +409,13 @@
           .replace(/"/g, "&quot;");
       }
 
+      function linkifyText(str) {
+        const safe = escapeHtml(str);
+        return safe.replace(/(https?:\/\/[^\s<]+)/g, function (url) {
+          return '<a class="caption-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + "</a>";
+        });
+      }
+
       function applyLayoutCSS() {
         document.documentElement.style.setProperty("--cols", siteConfig.cols || "3");
         document.documentElement.style.setProperty("--media-ratio", siteConfig.ratio || "68%");
@@ -375,17 +439,50 @@
         });
       }
 
+      function clonePost(id) {
+        const idx = posts.findIndex(function (item) { return item.id === id; });
+        if (idx === -1) return;
+        const orig = posts[idx];
+        const copy = Object.assign({}, orig, {
+          id: "post-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          title: orig.title + " (Copy)",
+          tags: (orig.tags || []).slice()
+        });
+        posts.splice(idx + 1, 0, copy);
+        markDirty();
+        renderGrid();
+        showToast("Cloned \"" + orig.title + "\"");
+      }
+
       function renderGrid() {
         const grid = document.getElementById("grid");
-        const filtered = activeFilter === "all"
-          ? posts
-          : posts.filter(function (p) { return (p.tags || []).indexOf(activeFilter) !== -1; });
+        const q = searchQuery.trim().toLowerCase();
+
+        let filtered = posts.filter(function (p) {
+          const matchesTag = activeFilter === "all" || (p.tags || []).indexOf(activeFilter) !== -1;
+          if (!matchesTag) return false;
+          if (!q) return true;
+          const hay = ((p.title || "") + " " + (p.caption || "") + " " + (p.tags || []).join(" ")).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (sortMode === "newest") {
+          filtered = filtered.slice().sort(function (a, b) {
+            return String(b.date || "").localeCompare(String(a.date || ""));
+          });
+        } else if (sortMode === "oldest") {
+          filtered = filtered.slice().sort(function (a, b) {
+            return String(a.date || "").localeCompare(String(b.date || ""));
+          });
+        }
 
         if (!filtered.length) {
-          grid.innerHTML = '<p style="text-align:center; grid-column:1/-1; color:#888;">No posts yet.' +
+          grid.innerHTML = '<p style="text-align:center; grid-column:1/-1; color:#888;">No matching builds found.' +
             (editMode ? ' Click "+ Import Photo / Video" above to add one.' : "") + "</p>";
           return;
         }
+
+        const canDrag = editMode && sortMode === "custom" && !q;
 
         grid.innerHTML = filtered.map(function (p) {
           const realIdx = posts.findIndex(function (item) { return item.id === p.id; });
@@ -397,10 +494,11 @@
             return '<span class="pill ' + getTagClass(t) + '">' + t + "</span>";
           }).join("");
 
-          return '<div class="card" draggable="' + editMode + '" data-id="' + p.id + '" data-idx="' + realIdx + '">' +
+          return '<div class="card" draggable="' + canDrag + '" data-id="' + p.id + '" data-idx="' + realIdx + '">' +
             '<div class="card-edit-controls">' +
-              '<button class="mini-icon-btn edit-card-btn" type="button" data-id="' + p.id + '">✎</button>' +
-              '<button class="mini-icon-btn del del-card-btn" type="button" data-id="' + p.id + '">✕</button>' +
+              '<button class="mini-icon-btn edit-card-btn" type="button" title="Edit card" data-id="' + p.id + '">✎</button>' +
+              '<button class="mini-icon-btn clone clone-card-btn" type="button" title="Duplicate card" data-id="' + p.id + '">⧉</button>' +
+              '<button class="mini-icon-btn del del-card-btn" type="button" title="Delete card" data-id="' + p.id + '">✕</button>' +
             "</div>" +
             '<div class="card-media">' +
               mediaHtml +
@@ -408,7 +506,7 @@
             "</div>" +
             '<div class="card-body">' +
               '<div class="card-title">' + escapeHtml(p.title) + "</div>" +
-              '<div class="card-caption">' + escapeHtml(p.caption) + "</div>" +
+              '<div class="card-caption">' + linkifyText(p.caption) + "</div>" +
               '<div class="card-tags">' + tagsHtml + "</div>" +
             "</div>" +
           "</div>";
@@ -417,19 +515,20 @@
         grid.querySelectorAll(".card").forEach(function (card) {
           const id = card.getAttribute("data-id");
           const idx = Number(card.getAttribute("data-idx"));
-          card.addEventListener("click", function () {
+          card.addEventListener("click", function (e) {
+            if (e.target && e.target.closest("a")) return;
             if (editMode) openEditorModal(id);
             else openModal(id);
           });
           card.addEventListener("dragstart", function () {
-            if (!editMode) return;
+            if (!canDrag) return;
             draggedIndex = idx;
           });
           card.addEventListener("dragover", function (e) {
-            if (editMode) e.preventDefault();
+            if (canDrag) e.preventDefault();
           });
           card.addEventListener("drop", function (e) {
-            if (!editMode || draggedIndex === null || draggedIndex === idx) return;
+            if (!canDrag || draggedIndex === null || draggedIndex === idx) return;
             e.preventDefault();
             const moved = posts.splice(draggedIndex, 1)[0];
             posts.splice(idx, 0, moved);
@@ -443,6 +542,13 @@
           btn.addEventListener("click", function (e) {
             e.stopPropagation();
             openEditorModal(btn.getAttribute("data-id"));
+          });
+        });
+
+        grid.querySelectorAll(".clone-card-btn").forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            clonePost(btn.getAttribute("data-id"));
           });
         });
 
@@ -484,7 +590,7 @@
                   '<h2 style="margin:0; font-size:20px; font-weight:700;">' + escapeHtml(post.title) + "</h2>" +
                   '<button id="closeModalBtn" type="button" style="background:#1a1a1a; color:#fff; border:none; border-radius:8px; width:28px; height:28px; cursor:pointer;">✕</button>' +
                 "</div>" +
-                '<p style="margin:0 0 14px; font-size:14px; color:#444; line-height:1.6;">' + escapeHtml(post.caption) + "</p>" +
+                '<p style="margin:0 0 14px; font-size:14px; color:#444; line-height:1.6; white-space:pre-line;">' + linkifyText(post.caption) + "</p>" +
                 '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + tagsHtml + "</div>" +
               "</div>" +
             "</div>" +
@@ -515,7 +621,7 @@
                 "</div>" +
                 '<label class="field-label">Title</label>' +
                 '<input class="field-input" id="editTitle" value="' + escapeHtml(post.title) + '">' +
-                '<label class="field-label">Caption</label>' +
+                '<label class="field-label">Caption (paste https:// links here)</label>' +
                 '<textarea class="field-textarea" id="editCaption">' + escapeHtml(post.caption) + "</textarea>" +
                 '<label class="field-label">Date</label>' +
                 '<input class="field-input" type="date" id="editDate" value="' + escapeHtml(post.date) + '">' +
@@ -648,6 +754,15 @@
         });
       }
 
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
       async function handleFiles(files) {
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
@@ -691,6 +806,10 @@
           }
         }
         activeFilter = "all";
+        searchQuery = "";
+        sortMode = "custom";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("sortSelect").value = "custom";
         renderFilters();
         markDirty();
         renderGrid();
@@ -716,16 +835,7 @@
         return res.json();
       }
 
-      async function getFileSha(path) {
-        try {
-          const d = await githubRequest(path + "?ref=" + BRANCH, { method: "GET" });
-          return d.sha;
-        } catch (e) {
-          return null;
-        }
-      }
-
-     async function publishToGitHub() {
+      async function publishToGitHub() {
         if (!getToken()) {
           openTokenModal(false);
           return;
@@ -752,7 +862,7 @@
             return copy;
           });
           const jsonString = JSON.stringify({ config: siteConfig, posts: cleanPosts }, null, 2);
-          const jsonBase64 = btoa(unescape(encodeURIComponent(jsonString)));
+          const jsonBase64 = utf8ToBase64(jsonString);
           const currentJson = await githubRequest("projects.json?ref=" + BRANCH, { method: "GET" }).catch(function () { return null; });
           const jsonBody = { message: "Update maker.log", content: jsonBase64, branch: BRANCH };
           if (currentJson && currentJson.sha) jsonBody.sha = currentJson.sha;
@@ -792,6 +902,16 @@
         const list = Array.from((e.target && e.target.files) || []);
         if (list.length) handleFiles(list);
         e.target.value = "";
+      });
+
+      document.getElementById("searchInput").addEventListener("input", function () {
+        searchQuery = this.value;
+        renderGrid();
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", function () {
+        sortMode = this.value;
+        renderGrid();
       });
 
       document.getElementById("colSelect").addEventListener("change", function () {
