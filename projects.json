@@ -64,6 +64,18 @@
       ]
     },
     {
+      "id": "post-1796774208073-9lij",
+      "title": "Runcam5 case",
+      "caption": "request .stl model to print",
+      "date": "2026-12-08",
+      "type": "image",
+      "url": "media/2026-12-08-222-9lij.webp",
+      "tags": [
+        "3d print",
+        "design"
+      ]
+    },
+    {
       "id": "s3",
       "title": "Shelf Bracket",
       "caption": "Oak shelf brackets 3d print.",
@@ -86,17 +98,6 @@
       "type": "image",
       "url": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&q=80",
       "date": "2026-04-18"
-    },
-    {
-      "id": "s1",
-      "title": "Mini Eiffel Tower",
-      "caption": "First big print on my Bambu Lab. Took 11 hours but came out crisp!",
-      "tags": [
-        "3d print"
-      ],
-      "type": "image",
-      "url": "https://images.unsplash.com/photo-1565358950625-3173f04ded08?w=600&q=80",
-      "date": "2026-04-10"
     }
   ]
 }
